@@ -1,0 +1,610 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:deck-ui:components:deck-frame-comparison",
+  "profile": "web-component-contract/schema",
+  "profileVersion": 5,
+  "title": "Frame comparison",
+  "description": "Two frames of one rendered scene in one view: a reveal divider, an overlay at an opacity, the after frame with the differing pixels marked, the difference alone, or the after frame fading in and out over the before frame. Its own controls choose the mode and the mode's setting.",
+  "$comment": "Visual source: deck-pixel-comparison for the reveal divider and the side sentence, and deck-difference-image for the difference.",
+  "type": "object",
+  "tagName": "deck-frame-comparison",
+  "properties": {
+    "attributes": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "reveal",
+            "overlay",
+            "highlight",
+            "difference",
+            "crossfade"
+          ],
+          "default": "reveal",
+          "examples": [
+            "reveal",
+            "overlay",
+            "highlight",
+            "difference",
+            "crossfade"
+          ],
+          "description": "reveal: the before frame before the divider, the after frame after it. overlay: the after frame over the before frame at opacity. highlight: the after frame, faded, with each differing pixel in magenta. difference: the per-channel difference alone on black. crossfade: the after frame fades in and out over the before frame, once in each period. The mode toggles in the controls set it."
+        },
+        "position": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 50,
+          "examples": [
+            50
+          ],
+          "description": "The divider position in percent of the view width, in the reveal mode. The user moves it, and the attribute follows."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 50,
+          "examples": [
+            50
+          ],
+          "description": "The opacity in percent of the after frame in the overlay mode."
+        },
+        "pixelated": {
+          "type": "boolean",
+          "default": false,
+          "description": "The view scales each frame pixel as a block."
+        },
+        "before-label": {
+          "type": "string",
+          "default": "Before",
+          "examples": [
+            "Before"
+          ],
+          "description": "The name of the before frame."
+        },
+        "after-label": {
+          "type": "string",
+          "default": "After",
+          "examples": [
+            "After"
+          ],
+          "description": "The name of the after frame."
+        },
+        "aria-label": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null,
+          "examples": [
+            null
+          ],
+          "description": "The page owns this attribute. It names the subject."
+        },
+        "sides-hidden": {
+          "type": "boolean",
+          "default": false,
+          "description": "Hides the tags that name the frames at the ends of the rail, for a page that names them elsewhere, such as in a panel. The sentence that names the frames and the mode stays the accessible name of the view."
+        },
+        "count": {
+          "type": "boolean",
+          "default": false,
+          "description": "Shows the count of differing pixels as the readout of the bar, such as 7,270 px differ, for a page that states it nowhere else. The count is always in the accessible name of the view."
+        },
+        "rail-hidden": {
+          "type": "boolean",
+          "default": false,
+          "description": "Hides the rail, its handle and the side tags, for a page whose own toolbar names the frames and sets the mode: a press and a drag in the view move the divider, and the view is the divider's slider with its keys."
+        },
+        "openable": {
+          "type": "boolean",
+          "default": false,
+          "description": "Adds an Open action at the end of the bar, which dispatches open: the page opens a focused view of the comparison."
+        },
+        "quick": {
+          "type": "boolean",
+          "default": false,
+          "description": "A comparison in place: the host is the size of the view; at rest it crossfades the frames; under the pointer or with the focus it reveals them, the divider follows the pointer without a press, and the row of the controls floats above the view without taking room. The rail and its handle are not there."
+        },
+        "controls-hidden": {
+          "type": "boolean",
+          "default": false,
+          "description": "Hides the bar above the view (the count of differing pixels, the mode actions and the setting of the mode) and its row, for a page that sets the mode itself. Without it, the row above the view is 22 screen pixels high at each zoom of a deck-canvas."
+        },
+        "period": {
+          "type": "number",
+          "minimum": 200,
+          "maximum": 20000,
+          "default": 2000,
+          "examples": [
+            2000
+          ],
+          "description": "The time in milliseconds in which the after frame fades in and out once in the crossfade mode."
+        },
+        "paused": {
+          "type": "boolean",
+          "default": false,
+          "description": "Stops the crossfade where it is. The pause toggle in the controls sets it. A reader who asks for reduced motion sees the crossfade paused until they start it: the element sets paused when it connects, unless the page set the attribute."
+        },
+        "rulers": {
+          "type": "boolean",
+          "default": false,
+          "description": "A tick above the view for each column, and at its inline start for each row, that holds a differing pixel."
+        },
+        "gain": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 255,
+          "default": 255,
+          "examples": [
+            255,
+            16,
+            1
+          ],
+          "description": "The factor of each channel's difference in the difference mode, while channelGains is null. 255 draws any change at full brightness; 1 draws the change as it is."
+        }
+      },
+      "additionalProperties": false
+    },
+    "properties": {
+      "type": "object",
+      "properties": {
+        "marks": {
+          "type": "array",
+          "default": [],
+          "examples": [
+            [],
+            [
+              {
+                "x": 10,
+                "y": 10,
+                "width": 60,
+                "height": 24,
+                "side": "after"
+              }
+            ]
+          ],
+          "description": "Boxes that the view outlines, in CSS pixels of the view: { x, y, width, height, side }, dashed for before and solid for after."
+        },
+        "channelGains": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "default": null,
+          "properties": {
+            "red": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 255
+            },
+            "green": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 255
+            },
+            "blue": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 255
+            },
+            "alpha": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 255
+            }
+          },
+          "examples": [
+            null,
+            {
+              "red": 255,
+              "green": 16,
+              "blue": 16,
+              "alpha": 1
+            }
+          ],
+          "description": "The gains of red, green, blue and alpha in the difference mode, or null: each channel takes gain."
+        },
+        "device": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "default": null,
+          "description": "The GPUDevice that draws the comparison. A page that compares GPU frames gives the device of its frames. Without one, the element requests a device that the comparisons of the page share. A value that is not a GPUDevice throws a TypeError."
+        },
+        "state": {
+          "type": "object",
+          "readOnly": true,
+          "description": "The comparison state (comparison-state.js) that the view and its comparison bar show. The attributes and the state follow each other."
+        }
+      },
+      "additionalProperties": false
+    },
+    "events": {
+      "type": "object",
+      "properties": {
+        "open": {
+          "type": "null",
+          "description": "The user chose the Open action of an openable comparison.",
+          "$comment": "Event, bubbles."
+        },
+        "input": {
+          "type": "null",
+          "description": "The user moved the divider, or changed the mode, the opacity, the gain or the pause with the controls.",
+          "$comment": "Event, bubbles, composed."
+        },
+        "change": {
+          "type": "null",
+          "description": "The user committed a move of the divider, or a change with the controls.",
+          "$comment": "Event, bubbles."
+        },
+        "differenceschange": {
+          "type": "null",
+          "description": "The compositor gave the differences of a new image: differingPixels and the rulers changed.",
+          "$comment": "Event, bubbles."
+        }
+      },
+      "additionalProperties": false
+    },
+    "slots": {
+      "type": "object",
+      "properties": {
+        "before": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/slotNode"
+          },
+          "examples": [
+            [
+              {
+                "tag": "img",
+                "attrs": {
+                  "slot": "before",
+                  "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAE0lEQVR4nGP4jwQYQBgMsHHgAACkuSPdAbBmdwAAAABJRU5ErkJggg==",
+                  "alt": ""
+                }
+              }
+            ]
+          ],
+          "description": "One <img> or <canvas>: the before frame."
+        },
+        "after": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/slotNode"
+          },
+          "examples": [
+            [
+              {
+                "tag": "img",
+                "attrs": {
+                  "slot": "after",
+                  "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAE0lEQVR4nGP4jwQYoBQEYOFAAADIlSPdbGNmNQAAAABJRU5ErkJggg==",
+                  "alt": ""
+                }
+              }
+            ]
+          ],
+          "description": "One <img> or <canvas> with the same pixel size: the after frame."
+        }
+      },
+      "additionalProperties": false
+    },
+    "cssProperties": {
+      "type": "object",
+      "properties": {
+        "--deck-frame-comparison-view-width": {
+          "type": "string",
+          "default": "440px",
+          "description": "The width of the view, which is the width of the host. A page that sets it does not set the host's width."
+        },
+        "--deck-frame-comparison-view-height": {
+          "type": "string",
+          "default": "182px",
+          "description": "The height of the view. The host adds the row above the view (28 screen pixels; none with controls-hidden) and the rail (20 screen pixels), both at each zoom of a deck-canvas, so a page that sets it does not set the host's height."
+        }
+      },
+      "additionalProperties": false
+    },
+    "cssParts": {
+      "type": "object",
+      "properties": {
+        "sides": {
+          "type": "string",
+          "description": "The sentence that names each frame, the mode and the count of differing pixels: visually hidden, the accessible name of the view."
+        },
+        "tag": {
+          "type": "string",
+          "description": "Each of the two tags at the ends of the rail; they also have the names tag-before and tag-after."
+        },
+        "tag-before": {
+          "type": "string",
+          "description": "The before frame's name at the inline start of the rail, left of the line."
+        },
+        "tag-after": {
+          "type": "string",
+          "description": "The after frame's name at the inline end of the rail, right of the line."
+        },
+        "controls": {
+          "type": "string",
+          "description": "The deck-selection-bar at the inline start of the row above the view, named Comparison: an icon-only action for each mode, and the setting of the mode."
+        },
+        "settings": {
+          "type": "string",
+          "description": "The popover of the setting of the mode beside its action: the opacity slider in the overlay mode; the logarithmic gain slider, the Gain per channel switch and the gain slider of each channel in the difference mode."
+        },
+        "fade": {
+          "type": "string",
+          "description": "The canvas of the after frame over the view in the crossfade mode."
+        },
+        "stage": {
+          "type": "string",
+          "description": "The box of the view."
+        },
+        "image": {
+          "type": "string",
+          "description": "The canvas of the view, with the role img."
+        },
+        "marks": {
+          "type": "string",
+          "description": "The layer of the marks."
+        },
+        "divider": {
+          "type": "string",
+          "description": "The divider line of the reveal mode."
+        },
+        "handle": {
+          "type": "string",
+          "description": "The handle of the divider, with the role slider."
+        },
+        "ruler": {
+          "type": "string",
+          "description": "Each of the two rulers; they also have the names ruler-columns and ruler-rows."
+        },
+        "ruler-columns": {
+          "type": "string",
+          "description": "The ruler above the view."
+        },
+        "ruler-rows": {
+          "type": "string",
+          "description": "The ruler at the inline start of the view."
+        }
+      },
+      "additionalProperties": false
+    },
+    "methods": {
+      "type": "object",
+      "properties": {
+        "redraw": {
+          "arguments": [],
+          "description": "Reads the two frames again after drawing into a slotted canvas."
+        }
+      },
+      "additionalProperties": false
+    },
+    "interactionStates": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "The gain scales the difference mode alone, so a gain other than the default belongs to that mode.",
+      "if": {
+        "properties": {
+          "attributes": {
+            "properties": {
+              "gain": {
+                "not": {
+                  "const": 255
+                }
+              }
+            },
+            "required": [
+              "gain"
+            ]
+          }
+        },
+        "required": [
+          "attributes"
+        ]
+      },
+      "then": {
+        "properties": {
+          "attributes": {
+            "properties": {
+              "mode": {
+                "const": "difference"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "$comment": "The pause stops the crossfade, so a paused comparison is in the crossfade mode.",
+      "if": {
+        "properties": {
+          "attributes": {
+            "properties": {
+              "paused": {
+                "const": true
+              }
+            },
+            "required": [
+              "paused"
+            ]
+          }
+        },
+        "required": [
+          "attributes"
+        ]
+      },
+      "then": {
+        "properties": {
+          "attributes": {
+            "properties": {
+              "mode": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "$comment": "A quick comparison sets its own mode at rest and under the pointer, and has no rail, so the mode attribute stays reveal and the rail attributes show no other state.",
+      "if": {
+        "properties": {
+          "attributes": {
+            "properties": {
+              "quick": {
+                "const": true
+              }
+            },
+            "required": [
+              "quick"
+            ]
+          }
+        },
+        "required": [
+          "attributes"
+        ]
+      },
+      "then": {
+        "properties": {
+          "attributes": {
+            "properties": {
+              "mode": {
+                "const": "reveal"
+              },
+              "rail-hidden": {
+                "const": false
+              },
+              "sides-hidden": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "$comment": "A hidden rail hides the side tags too, so sides-hidden shows no other state.",
+      "if": {
+        "properties": {
+          "attributes": {
+            "properties": {
+              "rail-hidden": {
+                "const": true
+              }
+            },
+            "required": [
+              "rail-hidden"
+            ]
+          }
+        },
+        "required": [
+          "attributes"
+        ]
+      },
+      "then": {
+        "properties": {
+          "attributes": {
+            "properties": {
+              "sides-hidden": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "$comment": "Hidden controls hide the bar, so the bar's count and its Open action show no other state.",
+      "if": {
+        "properties": {
+          "attributes": {
+            "properties": {
+              "controls-hidden": {
+                "const": true
+              }
+            },
+            "required": [
+              "controls-hidden"
+            ]
+          }
+        },
+        "required": [
+          "attributes"
+        ]
+      },
+      "then": {
+        "properties": {
+          "attributes": {
+            "properties": {
+              "count": {
+                "const": false
+              },
+              "openable": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "slotNode": {
+      "type": "object",
+      "properties": {
+        "tag": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "attrs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/slotNode"
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "tag"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

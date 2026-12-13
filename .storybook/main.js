@@ -15,7 +15,7 @@ export default {
   core: { disableTelemetry: true },
   previewHead: (head) => `${head}
 <link rel="stylesheet" href="${deckUi}/foundations/tokens.css">
-<script type="module" src="${deckUi}/index.js"></script>
+<script>window.deckUiLoaded = import("${deckUi}/index.js");</script>
 <style>
   body { margin: 0; color: var(--foreground); font-family: var(--font-sans); }
   html[theme="dark"] body { background: var(--background); }

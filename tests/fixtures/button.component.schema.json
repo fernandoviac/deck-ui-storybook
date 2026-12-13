@@ -14,7 +14,7 @@
       "properties": {
         "aria-label": {
           "type": ["string", "null"],
-          "examples": [null, "Close"],
+          "examples": [null],
           "default": null,
           "description": "The accessible name of the button. A page gives it to a button without text, such as an icon button. It replaces the text content as the name."
         },
@@ -34,9 +34,16 @@
           "default": "default",
           "description": "The height and the padding. icon gives a square button for one icon."
         },
+        "density": {
+          "type": "string",
+          "enum": ["default", "compact"],
+          "default": "default",
+          "description": "compact: the panel type of the dock pages — 24 pixels high with 12-pixel text, for every size."
+        },
         "type": {
           "type": "string",
           "enum": ["button", "submit", "reset"],
+          "examples": ["submit"],
           "default": "submit",
           "description": "The action in a form: submit requests the submission of the form, reset resets the form, and button does nothing. Outside a form, each type does nothing."
         },
@@ -164,6 +171,37 @@
         "required": ["attributes"]
       },
       "then": { "properties": { "interactionStates": { "properties": { "focus": { "const": "rest" } } } } }
+    },
+    {
+      "$comment": "density compact gives sm, default, and lg the same height, text, and padding, so a compact button has size default or icon.",
+      "if": {
+        "properties": { "attributes": { "properties": { "density": { "const": "compact" } }, "required": ["density"] } },
+        "required": ["attributes"]
+      },
+      "then": { "properties": { "attributes": { "properties": { "size": { "enum": ["default", "icon"] } } } } }
+    },
+    {
+      "$comment": "size icon gives a square button for one icon: the label is one deck-icon, and the start and end slots are empty. A label of one deck-icon is an icon button, so each other size has a text label.",
+      "if": {
+        "properties": { "attributes": { "properties": { "size": { "const": "icon" } }, "required": ["size"] } },
+        "required": ["attributes"]
+      },
+      "then": {
+        "properties": {
+          "slots": {
+            "properties": { "default": { "type": "object" }, "start": { "maxItems": 0 }, "end": { "maxItems": 0 } }
+          }
+        }
+      },
+      "else": { "properties": { "slots": { "properties": { "default": { "type": "string" } } } } }
+    },
+    {
+      "$comment": "A loading button shows the spinner in place of the start slot, so a loading button has an empty start slot.",
+      "if": {
+        "properties": { "attributes": { "properties": { "loading": { "const": true } }, "required": ["loading"] } },
+        "required": ["attributes"]
+      },
+      "then": { "properties": { "slots": { "properties": { "start": { "maxItems": 0 } } } } }
     }
   ]
 }

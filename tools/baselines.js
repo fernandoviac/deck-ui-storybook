@@ -14,6 +14,7 @@ const open = (state, withTrigger) => [
 
 export const BASELINES = new Map([
   ["alert-dialog", open("dialog", false)],
+  ["command-bar", open("dialog", false)],
   ["command-palette", open("dialog", false)],
   ["dialog", open("dialog", false)],
   ["hover-card", open("card", true)],
@@ -29,3 +30,13 @@ export const BASELINES = new Map([
 
 // The value "first sample" stands for the first sample of the field.
 export const FIRST_SAMPLE = "first sample";
+
+// The fields of an element that have no samples, which the stories leave at
+// their default: each element → [section, field, reason]. The stories hold
+// each sample of the element's other fields. A listed field that the
+// contract does not have, or that has samples, fails the generation.
+export const UNSAMPLED_FIELDS = new Map([
+  ["frame-comparison", [
+    ["properties", "state", "the live comparison state (comparison-state.js), which the element's controller makes; Deck UI's gallery supplies it through a catalog wrapper"],
+  ]],
+]);

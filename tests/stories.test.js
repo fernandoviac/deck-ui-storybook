@@ -1,6 +1,6 @@
 // The stories of an element (tools/stories.js), from the contracts of
-// tests/fixtures/: deck-button and deck-timestamp as the library set
-// d13f493d6d845c07 publishes them.
+// tests/fixtures/: deck-button, deck-timestamp and deck-frame-comparison
+// as the library set 86311546c1c150c0 publishes them.
 import {
   deriveWebComponentSamples,
   validateWebComponentInstance,
@@ -60,4 +60,20 @@ Deno.test("a baseline choice sets the field, and a choice that is not a sample f
 Deno.test("the source of a story is its usage code", () => {
   const ghost = componentStories(button).stories.find((story) => story.name === "variant: ghost");
   assert(ghost.source === `<deck-button variant="ghost">Save</deck-button>`, `the source is ${ghost.source}`);
+});
+
+Deno.test("an unsampled field stays at its default, and a listed field that is absent or has samples fails", async () => {
+  const frameComparison = await fixture("frame-comparison");
+  const { stories } = componentStories(frameComparison);
+  assert(stories.length > 1 && stories.every((story) => story.instance.properties?.state === undefined), `the stories set state: ${stories.length}`);
+  const failure = (unsampled) => {
+    try {
+      componentStories(button, new Map(), new Map([["button", [unsampled]]]));
+      return null;
+    } catch (error) {
+      return error.message;
+    }
+  };
+  assert(failure(["attributes", "variant", "test"])?.includes("which has samples"), "a field with samples is accepted as unsampled");
+  assert(failure(["properties", "absent", "test"])?.includes("does not have"), "an absent field is accepted as unsampled");
 });

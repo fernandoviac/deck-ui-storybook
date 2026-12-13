@@ -12,7 +12,7 @@
 // content no samples, because it shows inside its parent element, whose
 // stories hold it. Each part's parent must be an element of the set whose
 // stories hold the part.
-import { BASELINES } from "./baselines.js";
+import { BASELINES, UNSAMPLED_FIELDS } from "./baselines.js";
 import { storiesModule } from "./stories.js";
 
 // Each part element → its parent element.
@@ -69,8 +69,8 @@ for (const [part, parent] of PARTS) {
   if (!new RegExp(`"tag": ?"deck-${part}"`).test(parentStories)) throw new Error(`The part element ${part} shows in ${parent}, whose stories hold no <deck-${part}>`);
 }
 
-for (const name of BASELINES.keys()) {
-  if (!wanted.has(`${name}.stories.js`)) throw new Error(`tools/baselines.js chooses a baseline of ${name}, which the library set ${set} does not hold as an element with stories`);
+for (const name of [...BASELINES.keys(), ...UNSAMPLED_FIELDS.keys()]) {
+  if (!wanted.has(`${name}.stories.js`)) throw new Error(`tools/baselines.js names ${name}, which the library set ${set} does not hold as an element with stories`);
 }
 
 const present = new Set();

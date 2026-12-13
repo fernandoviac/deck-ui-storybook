@@ -59,6 +59,11 @@ reads these contracts:
   the contract declares, such as `focus({ focusVisible: true })`.
 - A part element (a menu item, a tab) has no stories of its own: it shows in
   its parent element's stories (`PARTS` in `tools/generate-stories.js`).
+- A field without samples, such as the live comparison state of
+  `deck-frame-comparison`, stays at its default (`UNSAMPLED_FIELDS` in
+  `tools/baselines.js`, each with its reason).
+- A story renders once Deck UI's `index.js` has loaded, and fails when
+  `index.js` does not define its element.
 
 The stories files are generated outputs. Change the generator or the set,
 then regenerate:

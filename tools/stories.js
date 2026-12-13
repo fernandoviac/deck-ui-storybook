@@ -12,7 +12,7 @@
 // the stories hold each sample of each field once, and each says what it
 // changes. An element whose default shows nothing takes the baseline
 // choices of tools/baselines.js.
-import { BASELINES, FIRST_SAMPLE } from "./baselines.js";
+import { BASELINES, FIRST_SAMPLE, UNSAMPLED_FIELDS } from "./baselines.js";
 import {
   createDefaultWebComponentInstance,
   deriveWebComponentControls,
@@ -22,7 +22,11 @@ import {
   writeWebComponentUsageCode,
 } from "https://urania.blue/urania/libs/sandom-component-properties/mod.js";
 
-const isEmpty = (value) => value === null || value === undefined || value === "" || (Array.isArray(value) && value.length === 0);
+// Whether a value holds no content: nothing, empty text, an empty list, or
+// an object whose every value is empty (a layout { rows: [] }).
+const isEmpty = (value) =>
+  value === null || value === undefined || value === "" ||
+  (Array.isArray(value) ? value.length === 0 : typeof value === "object" && Object.values(value).every(isEmpty));
 const equal = (left, right) => JSON.stringify(left) === JSON.stringify(right);
 
 // A short label of a sample: a scalar as it reads, a node record by its
@@ -97,7 +101,26 @@ function attributeArgTypes(schema) {
   return argTypes;
 }
 
-export function componentStories(schema, baselines = BASELINES) {
+// The schema without the element's unsampled fields (UNSAMPLED_FIELDS).
+function sampledSchema(schema, unsampledFields) {
+  const unsampled = unsampledFields.get(schema.tagName.replace(/^deck-/, "")) ?? [];
+  if (unsampled.length === 0) return schema;
+  const copy = structuredClone(schema);
+  for (const [section, field] of unsampled) {
+    const holder = copy.properties[section];
+    if (holder?.properties?.[field] === undefined) throw new Error(`<${schema.tagName}> lists ${section}/${field} as unsampled, which its contract does not have`);
+    const declaration = holder.properties[field];
+    if (Array.isArray(declaration.examples) || Array.isArray(declaration.enum)) {
+      throw new Error(`<${schema.tagName}> lists ${section}/${field} as unsampled, which has samples: remove it from UNSAMPLED_FIELDS`);
+    }
+    delete holder.properties[field];
+    if (Array.isArray(holder.required)) holder.required = holder.required.filter((name) => name !== field);
+  }
+  return copy;
+}
+
+export function componentStories(contract, baselines = BASELINES, unsampledFields = UNSAMPLED_FIELDS) {
+  const schema = sampledSchema(contract, unsampledFields);
   const fields = deriveWebComponentSamples(schema);
   let baseline = createDefaultWebComponentInstance(schema);
   for (const [section, fieldName, choice] of baselines.get(schema.tagName.replace(/^deck-/, "")) ?? []) {
