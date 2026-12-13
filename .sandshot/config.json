@@ -1,0 +1,13 @@
+{
+  "format": "sandshot/config",
+  "formatVersion": 1,
+  "projects": [
+    {
+      "name": "deck-ui",
+      "root": ".",
+      "requests": {
+        "snapshotHosts": ["cdn.urania-libs.com"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "imports": {
+    "https://urania.blue/urania/libs/": "../"
+  },
+  "tasks": {
+    "generate": "deno run --allow-net=cdn.urania-libs.com --allow-read --allow-write=stories/components tools/generate-stories.js",
+    "check-stories": "deno run --allow-net=cdn.urania-libs.com --allow-read tools/generate-stories.js --check",
+    "test": "deno test --allow-read tests/"
+  }
+}

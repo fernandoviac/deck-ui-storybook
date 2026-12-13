@@ -1,0 +1,28 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Introduction" />
+
+# Deck UI
+
+Deck UI is a library of plain custom elements with shadow roots. A page loads its token sheet and its
+modules from a published library set, with no build step. This Storybook shows the set that its
+`library-set.json` names:
+
+```html
+<link rel="stylesheet" href="https://cdn.urania-libs.com/set/<set>/deck-ui/foundations/tokens.css">
+<script type="module" src="https://cdn.urania-libs.com/set/<set>/deck-ui/index.js"></script>
+<deck-button variant="outline">Save</deck-button>
+```
+
+## The stories
+
+Each element has a contract: a JSON Schema of its attributes, properties, slots and interaction states,
+with samples of each. The stories come from those contracts:
+
+- **Default** shows the element with its content. A popup shows open, with its trigger.
+- Each other story changes one field of the default to one of its samples, and its name says which:
+  `variant: ghost`, `size: sm`, `focus: keyboard`.
+- The controls change the attributes. The source of a story is the markup that a page writes for it.
+- **Theme** in the toolbar switches between the light and the dark colour scheme.
+
+Menu items, tabs and the other parts of an element show in the stories of the element that holds them.

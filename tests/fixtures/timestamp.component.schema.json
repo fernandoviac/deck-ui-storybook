@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:deck-ui:components:deck-timestamp",
+  "profile": "web-component-contract/schema",
+  "profileVersion": 5,
+  "title": "Timestamp",
+  "description": "Shows a date and time as an absolute date and time, or as a relative time, such as \"3 days ago\".",
+  "$comment": "Visual source: none; shadcn/ui 4.22.1 has no timestamp. The text takes the font of its context.",
+  "type": "object",
+  "tagName": "deck-timestamp",
+  "properties": {
+    "attributes": {
+      "type": "object",
+      "properties": {
+        "datetime": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "examples": [
+            "2026-10-25T11:59:30Z",
+            "2026-10-22T12:00:00Z",
+            "2022-10-25T12:00:00Z"
+          ],
+          "default": null,
+          "description": "The date and time, in the RFC 3339 form with a time offset. Without it, the element shows nothing."
+        },
+        "reference-time": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "examples": [
+            "2026-10-25T12:00:00Z"
+          ],
+          "default": null,
+          "description": "The time from which a relative time counts. Without it, the element counts from the clock and updates the text as the time passes."
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "absolute",
+            "relative"
+          ],
+          "default": "absolute",
+          "description": "absolute shows the date and the time, such as \"Oct 22, 2026, 2:00 PM\"; relative shows the distance to the reference time, such as \"3 days ago\"."
+        }
+      },
+      "additionalProperties": false
+    },
+    "properties": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "events": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "slots": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "cssProperties": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "cssParts": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "methods": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "interactionStates": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

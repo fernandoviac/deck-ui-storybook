@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:deck-ui:components:deck-button",
+  "profile": "web-component-contract/schema",
+  "profileVersion": 5,
+  "title": "Button",
+  "description": "A button. With type submit or reset in a form, an activation submits or resets the form.",
+  "$comment": "The class declares static formAssociated = true. Visual source: shadcn/ui 4.22.1 new-york Button (apps/v4/registry/new-york-v4/ui/button.tsx at the tag shadcn@4.22.1).",
+  "type": "object",
+  "tagName": "deck-button",
+  "properties": {
+    "attributes": {
+      "type": "object",
+      "properties": {
+        "aria-label": {
+          "type": ["string", "null"],
+          "examples": [null, "Close"],
+          "default": null,
+          "description": "The accessible name of the button. A page gives it to a button without text, such as an icon button. It replaces the text content as the name."
+        },
+        "disabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "The button has no focus and does not activate."
+        },
+        "loading": {
+          "type": "boolean",
+          "default": false,
+          "description": "The button shows a spinner in place of the start slot, sets aria-busy, and does not activate. It keeps the focus."
+        },
+        "size": {
+          "type": "string",
+          "enum": ["sm", "default", "lg", "icon"],
+          "default": "default",
+          "description": "The height and the padding. icon gives a square button for one icon."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["button", "submit", "reset"],
+          "default": "submit",
+          "description": "The action in a form: submit requests the submission of the form, reset resets the form, and button does nothing. Outside a form, each type does nothing."
+        },
+        "variant": {
+          "type": "string",
+          "enum": ["default", "secondary", "outline", "ghost", "link", "destructive"],
+          "default": "default",
+          "description": "The visual style."
+        }
+      },
+      "additionalProperties": false
+    },
+    "properties": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "events": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "slots": {
+      "type": "object",
+      "properties": {
+        "default": {
+          "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/slotNode" }],
+          "examples": [
+            "Save",
+            "SynchronizeTheLocalWorkspaceWithOrigin42 and then rebuild each package, run each test suite, and publish the release log",
+            { "tag": "deck-icon", "attrs": { "name": "x", "label": "Close" } }
+          ],
+          "description": "The label: text, or one deck-icon with a label for an icon button. A long label ends with an ellipsis."
+        },
+        "end": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/slotNode" },
+          "examples": [[], [{ "tag": "deck-icon", "attrs": { "name": "chevron-down" } }]],
+          "default": [],
+          "description": "An icon after the label."
+        },
+        "start": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/slotNode" },
+          "examples": [[], [{ "tag": "deck-icon", "attrs": { "name": "plus" } }]],
+          "default": [],
+          "description": "An icon before the label. The spinner replaces it while the button is loading."
+        }
+      },
+      "additionalProperties": false
+    },
+    "cssProperties": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "cssParts": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "The box of the default slot. It cuts a long label with an ellipsis."
+        },
+        "spinner": {
+          "type": "string",
+          "description": "The deck-spinner that a loading button shows."
+        }
+      },
+      "additionalProperties": false
+    },
+    "methods": {
+      "type": "object",
+      "properties": {
+        "focus": {
+          "description": "Moves the focus to the button. focusVisible true shows the focus ring, as a keyboard focus does.",
+          "arguments": [
+            {
+              "type": "object",
+              "properties": { "focusVisible": { "type": "boolean" }, "preventScroll": { "type": "boolean" } },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "interactionStates": {
+      "type": "object",
+      "properties": {
+        "focus": {
+          "description": "The focus of the button. keyboard focuses the button with a visible focus ring.",
+          "values": { "enum": ["rest", "keyboard"], "default": "rest" },
+          "calls": { "keyboard": [{ "method": "focus", "arguments": [{ "focusVisible": true }] }] },
+          "oncePerDocument": ["keyboard"]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "slotNode": {
+      "type": "object",
+      "properties": {
+        "tag": { "type": "string" },
+        "text": { "type": "string" },
+        "attrs": {
+          "type": "object",
+          "additionalProperties": { "type": ["string", "number", "boolean", "null"] }
+        },
+        "children": {
+          "type": "array",
+          "items": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/slotNode" }] }
+        }
+      },
+      "required": ["tag"],
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "$comment": "A disabled button does not take the focus: focus() does nothing. So a disabled button has no focus.",
+      "if": {
+        "properties": { "attributes": { "properties": { "disabled": { "const": true } }, "required": ["disabled"] } },
+        "required": ["attributes"]
+      },
+      "then": { "properties": { "interactionStates": { "properties": { "focus": { "const": "rest" } } } } }
+    }
+  ]
+}
