@@ -52,7 +52,8 @@ reads these contracts:
   shows a date.
 - Each other sample of each field is one story that changes only that field
   from the default. When the contract's conditionals forbid that change
-  alone, the story also changes one other field, and its name says so.
+  alone, the story also changes the fewest other fields that make it valid
+  (one, else two), and its name says so.
 - An attribute is a Storybook control. The source of a story is the usage
   code of its instance.
 - An interaction state runs in the story's play function: the calls that

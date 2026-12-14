@@ -150,15 +150,21 @@ export function componentStories(contract, baselines = BASELINES, unsampledField
       let instance = withValue(baseline, field, sample);
       let name = label;
       if (!isValid(schema, instance)) {
-        const pair = fields
+        // The fewest other fields that make the sample valid: one, then two.
+        const changes = fields
           .filter((other) => other !== field)
-          .flatMap((other) => other.samples.map((otherSample, otherIndex) => ({ other, otherSample, otherIndex })))
-          .find(({ other, otherSample }) => isValid(schema, withValue(instance, other, otherSample)));
-        if (pair === undefined) {
-          throw new Error(`<${schema.tagName}> ${field.section}/${field.field} sample ${index + 1} (${JSON.stringify(sample)}) is valid with no change of one other field from the baseline`);
+          .flatMap((other) => other.samples.map((otherSample, otherIndex) => ({ other, otherSample, otherIndex })));
+        const apply = (base, chosen) => chosen.reduce((next, change) => withValue(next, change.other, change.otherSample), base);
+        let chosen = changes.map((change) => [change]).find((one) => isValid(schema, apply(instance, one)));
+        chosen ??= changes.flatMap((first, firstIndex) => changes.slice(firstIndex + 1)
+          .filter((second) => second.other !== first.other)
+          .map((second) => [first, second]))
+          .find((two) => isValid(schema, apply(instance, two)));
+        if (chosen === undefined) {
+          throw new Error(`<${schema.tagName}> ${field.section}/${field.field} sample ${index + 1} (${JSON.stringify(sample)}) is valid with no change of two other fields from the baseline`);
         }
-        instance = withValue(instance, pair.other, pair.otherSample);
-        name = `${label}, ${pair.other.field}: ${fieldLabels(pair.other)[pair.otherIndex]}`;
+        instance = apply(instance, chosen);
+        name = [label, ...chosen.map((change) => `${change.other.field}: ${fieldLabels(change.other)[change.otherIndex]}`)].join(", ");
       }
       stories.push({ exportName: pascal(name) || `Sample${stories.length}`, name, instance });
     }
